@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tactical_slm_comms.schema import TacticalFrame, MsgType, Priority, encode_frame, decode_frame, to_cot_xml, from_cot_xml
-from tactical_slm_comms.channel import DDILChannel
+from tactical_slm_comms.channel import DDILChannel, GilbertElliottChannel
 from tactical_slm_comms.compressor import RawCodec, ZlibCodec, LzmaCodec, RegexCodec, _parse_json_object, _regex_fallback_frame
 from tactical_slm_comms.dataset import TACTICAL_DATASET
 from tactical_slm_comms.evaluator import evaluate_fidelity, summarize_evals
@@ -115,6 +115,14 @@ class TestDDILChannel(unittest.TestCase):
         res = ch.transmit_arq(b"SALUTE:4xT72", max_retries=5, use_fec=True, seed=7)
         self.assertTrue(res["success"])
         self.assertGreater(res["total_air_time_ms"], 0.0)
+
+    def test_gilbert_elliott_channel(self) -> None:
+        ge = GilbertElliottChannel(baud_rate_bps=1200, p_g2b=0.1, p_b2g=0.25)
+        self.assertAlmostEqual(ge.steady_state_bad, 0.1 / 0.35, places=4)
+        self.assertAlmostEqual(ge.mean_burst_packets, 4.0, places=4)
+        res = ge.transmit_arq(b"ALPHA-2@38SMB44812903:4xBMP", max_retries=12, use_fec=True, seed=42)
+        self.assertTrue(res["success"])
+        self.assertGreater(res["total_tx_packets"], 0)
 
 
 class TestCodecsAndEvaluator(unittest.TestCase):

@@ -38,7 +38,7 @@
             country={USA}}
 
 \begin{abstract}
-Denied, Degraded, Intermittent, and Limited-bandwidth (DDIL) tactical links (300--2400~bps HF/VHF radio and burst SATCOM) penalize verbose natural-language traffic, while general-purpose compressors (\texttt{zlib}, \texttt{lzma}) achieve modest gains or expand short ($<250$-byte) messages due to framing overhead. We present \texttt{tactical-slm-comms}, an open-source framework evaluating two edge Small Language Model (SLM) compression paradigms with real WGS84 MGRS projection and ATAK Cursor-on-Target (CoT~2.0) interoperability: (i)~\emph{Lossy Structured Semantic Coding} into a bit-packed binary \texttt{TacticalFrame} with adaptive \texttt{zlib} summary compression and \texttt{CRC-16-CCITT} integrity checking, and (ii)~\emph{Lossless LLM Arithmetic Coding} driven by next-token probabilities from a locally cached 4-bit quantized model (\texttt{Llama-3.2-3B-Instruct-4bit} via \texttt{mlx\_lm}). On a 40-message benchmark spanning 20 clean templated reports and 20 messy/ASR-noisy voice-radio transcripts, \texttt{lzma} expands payloads ($0.79\times$, 95\%~CI $[0.765,0.807]$) and \texttt{zlib-9} reaches $1.18\times$ ($[1.166,1.190]$). Against a $0.04$~ms rule-based \texttt{regex-baseline}, \texttt{qwen3:1.7b} achieves similar byte reduction ($2.18\times$ vs.\ $2.05\times$) but drastically higher structured field accuracy: $0.990$ vs.\ $0.750$ on clean traffic and $0.680$ vs.\ $0.300$ ($2.27\times$) on messy/ASR-noisy traffic ($0.835$ vs.\ $0.525$ overall, 0\% fallback). We characterize the compute-vs-bandwidth crossover across 300--9600~bps under Hamming(7,4) FEC and selective ARQ: on a contested 1200~bps link (20\% packet loss, $\mathrm{BER}=0.002$), \texttt{qwen3:1.7b} cuts RF air-time in half ($1584.0$~ms vs.\ $3220.0$~ms raw) and delivers lower total end-to-end latency ($2664.0$~ms including $1080.0$~ms encode) than both raw UTF-8 ($3220.0$~ms) and \texttt{zlib-9} ($2719.0$~ms). Finally, lossless \texttt{mlx\_lm} arithmetic coding achieves $4.71\times$ compression ($1.711$~bits/character, $47.6$~B average, 100\% exact round-trip), while a 1-bit corruption test reduces character match to $33.9$--$42.8\%$, empirically quantifying why CRC/FEC framing is mandatory over noisy RF channels.
+Denied, Degraded, Intermittent, and Limited-bandwidth (DDIL) tactical links (300--2400~bps HF/VHF radio and burst SATCOM) penalize verbose natural-language traffic, while general-purpose compressors (\texttt{zlib}, \texttt{lzma}) achieve modest gains or expand short bursts due to framing overhead. We present \texttt{tactical-slm-comms}, an open-source framework evaluating two edge Small Language Model (SLM) compression paradigms with real WGS84 MGRS projection, ATAK Cursor-on-Target (CoT~2.0) interoperability, Hamming(7,4) FEC, and both i.i.d.\ and Gilbert--Elliott Markov burst-fade channel models: (i)~\emph{Lossy Structured Semantic Coding} into a bit-packed binary \texttt{TacticalFrame} with \texttt{CRC-16-CCITT} integrity checking, and (ii)~\emph{Lossless LLM Arithmetic Coding} driven by a locally cached 4-bit quantized model (\texttt{Llama-3.2-3B-Instruct-4bit} via \texttt{mlx\_lm}). Across $N=40$ synthetic tactical reports (20 clean, 20 messy/ASR-noisy), \texttt{qwen3:1.7b} outperforms a $0.04$~ms \texttt{regex-baseline} in field accuracy ($0.990$ vs.\ $0.750$ clean; $0.680$ vs.\ $0.300$ messy/ASR). Training an offline \textsc{LoRA} adapter (rank~8, $0.108\%$ trainable parameters, $2\text{m}5\text{s}$ on Apple~M5, $\text{val loss } 3.513 \rightarrow 0.062$) lifts held-out messy/ASR field accuracy from $0.690$ ($[0.63,0.76]$) to \textbf{$0.840$ ($[0.77,0.91]$)} while shrinking wire size to $57.1$~B ($2.52\times$). On \textbf{500 real open-source messages} (250 \textsc{ATCO2} VHF radio transcripts + 250 \textsc{CrisisBench} messages) over a Gilbert--Elliott burst-fade link with Hamming(7,4) FEC, \texttt{lzma} expands payloads to \textbf{$0.68\times$} ($2589.9$~ms air-time), whereas \texttt{mlx-arith} lossless coding achieves \textbf{$4.38\times$ compression} ($1.943$~bits/character, $30.5$~B average, \textbf{40/40 exact round-trip}) in $539.7$~ms air-time ($551.1$~ms encode). A 1-bit flip test collapses uncoded arithmetic decoding to $33.9$--$42.8\%$ character match, empirically confirming CRC/FEC framing is mandatory over noisy RF.
 \end{abstract}
 
 \begin{keyword}
@@ -63,7 +63,7 @@ Information theory establishes a tight equivalence between probabilistic predict
 
 Recent neural compression systems leverage pretrained language models as strong adaptive predictors. Valmeekam et al.~\cite{valmeekam2023llmzip} introduced \textsc{LLMZip}, pairing LLaMA next-token probabilities with arithmetic coding to surpass general-purpose text compressors (\texttt{BSC}, \texttt{ZPAQ}, \texttt{paq8h}). Del\'etang et al.~\cite{deletang2024language} generalized this principle across modalities, demonstrating that Chinchilla-70B outperforms PNG on ImageNet patches and FLAC on LibriSpeech audio under arithmetic coding. Our lossless arm adapts this paradigm to \emph{short tactical edge bursts} using a locally cached 4-bit quantized 3B model running on Apple Silicon unified memory, while contrasting it with lossy semantic extraction that survives missing keywords and noisy voice-radio phrasing.
 
-For contested RF reliability, we draw on classical linear error-correcting codes introduced by Hamming~\cite{hamming1950error}, implementing systematic Hamming(7,4) FEC paired with selective ARQ. For future domain-specific edge specialization, low-rank adaptation (\textsc{LoRA})~\cite{hu2022lora} allows adapting frozen quantized weights with zero added inference latency once merged.
+For contested RF reliability, we draw on classical linear error-correcting codes introduced by Hamming~\cite{hamming1950error}, implementing systematic Hamming(7,4) FEC paired with selective ARQ, and model correlated burst fading via the two-state Markov Gilbert--Elliott channel~\cite{gilbert1960capacity,elliott1963estimates}. To validate beyond synthetic messages, we evaluate on real VHF radio transcriptions from the \textsc{ATCO2} corpus~\cite{zuluagagomez2024atco2} and urgent crisis messages from \textsc{CrisisBench}~\cite{alam2021crisisbench}. For domain-specific edge specialization, we apply low-rank adaptation (\textsc{LoRA})~\cite{hu2022lora} to frozen 4-bit quantized weights.
 
 \section{System Architecture}
 \subsection{Binary Wire Format, MGRS Projection, and CoT 2.0}
@@ -226,15 +226,76 @@ Sample & Payload (B) & Clean Exact & 1-Bit Flip Char Match \\
 }
 \end{table}
 
-\section{Discussion and Limitations}
-\textbf{Choosing Between Paradigms.} Our results point to a practical dual-mode architecture: (1)~use \textbf{lossy structured semantic coding} when minimizing schema-critical air-time, supporting CoT~2.0 C2 displays, or ingesting noisy voice-to-text radio transcripts; (2)~use \textbf{lossless LLM arithmetic coding} when verbatim fidelity (e.g., legal orders, exact coordinates, cryptographic hashes) is required over CRC/FEC-protected links.
+\subsection{LoRA Fine-Tuning on Strictly Held-Out Messy/ASR Traffic}
+We constructed a leak-free training set (\texttt{data/lora\_v2/}, 100 training and 20 validation examples) keeping all 20 messy/ASR tactical reports (\texttt{TX-21}--\texttt{TX-40}) strictly held out. Using \texttt{mlx\_lm.lora}~\cite{hu2022lora} fully offline on the Apple~M5 (\texttt{rank=8}, 8 adapted layers, $3.473\text{M}/3212.750\text{M} = 0.108\%$ trainable parameters, batch size~4, $\mathrm{lr}=2\times10^{-4}$, 80 iterations in $2\text{m}5\text{s}$), validation loss dropped from \textbf{3.513} (iter~1) to \textbf{0.070} (iter~40) and \textbf{0.062} (iter~80). Table~\ref{tab:lora} and Figure~\ref{fig:lora} show held-out performance: \textsc{LoRA} boosts field accuracy by \textbf{$+15.0$ percentage points} over the zero-shot base model ($0.840$ vs.\ $0.690$, non-overlapping 95\%~CIs) while reducing average wire size to \textbf{57.1~B} (fitting in a single 64-byte MTU packet).
 
-\textbf{Limitations.} Several limitations warrant caution:
+\begin{table}[t]
+\centering
+\caption{Strictly held-out messy/ASR evaluation (\texttt{TX-21}--\texttt{TX-40}, $N=20$).}
+\label{tab:lora}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Bytes & Ratio & Enc (ms) & KW Rec & Field Acc [95\% CI] \\
+\midrule
+\texttt{regex-baseline} & 82.0 & $1.64\times$ & 0.0 & 0.617 & 0.300 [0.24, 0.37] \\
+\texttt{qwen3:1.7b} (0-shot) & 78.2 & $1.77\times$ & 992.7 & 0.750 & 0.680 [0.61, 0.74] \\
+\texttt{Llama-3.2-3B} (base) & 64.2 & $2.27\times$ & 1294.2 & 0.533 & 0.690 [0.63, 0.76] \\
+\texttt{Llama-3.2-3B+LoRA} & \textbf{57.1} & \textbf{2.52$\times$} & 1411.7 & 0.617 & \textbf{0.840} [0.77, 0.91] \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_lora_heldout.pdf}
+  \caption{LoRA adaptation (\texttt{rank=8}, 0.11\% trainable parameters) on strictly held-out messy/ASR tactical reports (\texttt{TX-21}--\texttt{TX-40}, $N=20$).}
+  \label{fig:lora}
+\end{figure}
+
+\subsection{Real Open-Source Corpus ($N=500$) and Gilbert--Elliott Burst Channel}
+To validate beyond synthetic phrasing, we pulled \textbf{500 real open-source messages} via the Hugging Face Dataset Viewer API without downloading audio: 250 real VHF air traffic radio transcripts from \textsc{ATCO2}~\cite{zuluagagomez2024atco2} (\texttt{jlvdoorn/atco2-asr}, e.g., NATO-phonetic callsigns and altitude clearances) and 250 real emergency/crisis messages from \textsc{CrisisBench}~\cite{alam2021crisisbench} (\texttt{QCRI/CrisisBench-english}). We evaluated them over a two-state Markov Gilbert--Elliott burst-fade channel~\cite{gilbert1960capacity,elliott1963estimates} ($p_{G\to B}=0.06$, $p_{B\to G}=0.24$, mean burst $4.17$ packets, steady-state bad fraction $0.200$, $\text{loss}_G=0.02$, $\text{loss}_B=0.55$, $\text{BER}_G=2\times10^{-4}$, $\text{BER}_B=4\times10^{-3}$) at 1200~bps.
+
+Table~\ref{tab:real} and Figure~\ref{fig:real} confirm that real short messages punish classical compressors even harder than synthetic ones: \texttt{lzma} expands payloads to \textbf{$0.68\times$} ($153.5$~B vs.\ $108.2$~B raw, $2589.9$~ms GE+FEC air-time). On a balanced $N=40$ real subset (20 \textsc{ATCO2} + 20 \textsc{CrisisBench}, mean raw $132.2$~B), \texttt{qwen3:1.7b} achieves $1.92\times$ ($70.3$~B, 0\% fallback, $1255.7$~ms GE+FEC air-time), while lossless \texttt{mlx-arith} achieves \textbf{$4.38\times$ compression} ($30.5$~B average, \textbf{$1.943$~BPC}, \textbf{40/40 exact round-trip}) with $551.1$~ms encode, $547.5$~ms decode, and only \textbf{$539.7$~ms GE+FEC air-time}---beating raw UTF-8 end-to-end even under correlated burst fading.
+
+\begin{table}[t]
+\centering
+\caption{Real open-source corpus (\textsc{ATCO2} + \textsc{CrisisBench}) over Gilbert--Elliott burst fading at 1200~bps.}
+\label{tab:real}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Codec & $N$ & Bytes & Ratio [95\% CI] & GE+FEC Air (ms) & Exact / FB \\
+\midrule
+\texttt{raw-utf8} & 500 & 108.2 & $1.00\times$ [1.00, 1.00] & 1853.1 & exact \\
+\texttt{zlib-9} & 500 & 92.5 & $1.14\times$ [1.12, 1.16] & 1586.0 & exact \\
+\texttt{lzma} & 500 & 153.5 & $0.68\times$ [0.67, 0.70] & 2589.9 & exact \\
+\texttt{regex-baseline} & 500 & 70.9 & $1.52\times$ [1.47, 1.57] & 1224.1 & 0.0\% FB \\
+\texttt{qwen3:1.7b} & 40 & 70.3 & $1.92\times$ [1.74, 2.10] & 1255.7 & 0.0\% FB \\
+\texttt{mlx-arith} & 40 & \textbf{30.5} & \textbf{4.38$\times$} [4.05, 4.74] & \textbf{539.7} & \textbf{100\% exact} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_real_corpus.pdf}
+  \caption{Compression ratios on real open-source \textsc{ATCO2} VHF radio transcripts and \textsc{CrisisBench} messages with 95\% bootstrap CIs.}
+  \label{fig:real}
+\end{figure}
+
+\section{Discussion and Limitations}
+\textbf{Choosing Between Paradigms.} Our results point to a practical dual-mode architecture: (1)~use \textbf{LoRA-adapted semantic coding} when minimizing schema-critical air-time, supporting CoT~2.0 C2 displays, or ingesting noisy voice-to-text radio transcripts; (2)~use \textbf{lossless LLM arithmetic coding} when verbatim fidelity (e.g., orders, exact coordinates, clearances, hashes) is required over CRC/FEC-protected links.
+
+\textbf{Limitations.} Three limitations remain for future work:
 \begin{enumerate}
-  \item \textbf{Synthetic Dataset:} Although expanded to $N=40$ with a challenging messy/ASR-noisy split, all messages are synthetic and unclassified rather than live military radio logs or real ASR transcripts.
+  \item \textbf{Civil/Humanitarian vs.\ Military Operational Radio:} While \textsc{ATCO2} and \textsc{CrisisBench} provide real noisy VHF transcripts and crisis messages, operational military corpora (e.g., NATO IST-013 \texttt{nnMATC}) remain restricted.
   \item \textbf{TX/RX Model Synchronization:} Lossless arithmetic coding requires bit-identical model weights, quantization format, and deterministic floating-point arithmetic on both transmitter and receiver; heterogeneous edge hardware may introduce logit drift that breaks exact decoding.
-  \item \textbf{LoRA Fine-Tuning Pending:} While chat-formatted LoRA training splits (\texttt{data/lora/train.jsonl}, \texttt{valid.jsonl}) are included, a trained adapter has not yet been benchmarked; future work should evaluate LoRA-adapted sub-1B models to push encode latency below 150~ms and raise messy/ASR field accuracy above 90\%.
-  \item \textbf{Channel Model:} Our simulator models i.i.d.\ packet drops and uniform bit errors rather than burst fading, Doppler shift, or reactive jamming waveforms.
+  \item \textbf{Physical-Layer RF Effects:} Our Gilbert--Elliott Markov model captures correlated burst fading, but does not model multipath Doppler spread (e.g., ITU-R F.1487 Watterson HF) or adaptive reactive jamming waveforms.
 \end{enumerate}
 
 \section{Reproducibility and Code Availability}

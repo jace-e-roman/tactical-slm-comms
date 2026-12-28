@@ -172,3 +172,122 @@ class DDILChannel:
             "fec_corrected_bits": fec_corrected_bits,
             "recovered_bytes": len(b"".join(recovered_chunks)),
         }
+
+
+class GilbertElliottChannel:
+    """Two-state Markov burst-error/fade channel (Gilbert 1960; Elliott 1963).
+
+    Models correlated RF fading and jamming bursts with a Good (G) state and
+    a Bad (B) burst state, paired with per-packet ARQ and optional Hamming(7,4) FEC.
+    """
+
+    def __init__(
+        self,
+        baud_rate_bps: int = 1200,
+        mtu_bytes: int = 64,
+        header_overhead_bytes: int = 4,
+        p_g2b: float = 0.06,
+        p_b2g: float = 0.24,
+        loss_good: float = 0.02,
+        loss_bad: float = 0.55,
+        ber_good: float = 0.0002,
+        ber_bad: float = 0.004,
+    ) -> None:
+        self.baud_rate_bps = baud_rate_bps
+        self.mtu_bytes = mtu_bytes
+        self.header_overhead_bytes = header_overhead_bytes
+        self.p_g2b = p_g2b
+        self.p_b2g = p_b2g
+        self.loss_good = loss_good
+        self.loss_bad = loss_bad
+        self.ber_good = ber_good
+        self.ber_bad = ber_bad
+
+    @property
+    def steady_state_bad(self) -> float:
+        denom = self.p_g2b + self.p_b2g
+        return self.p_g2b / denom if denom > 0 else 0.0
+
+    @property
+    def mean_burst_packets(self) -> float:
+        return 1.0 / self.p_b2g if self.p_b2g > 0 else float("inf")
+
+    def transmit_arq(
+        self,
+        payload: bytes,
+        max_retries: int = 10,
+        use_fec: bool = False,
+        seed: int | None = None,
+    ) -> dict:
+        from .fec import fec_encode, fec_decode
+
+        rng = random.Random(seed)
+        wire_payload = fec_encode(payload) if use_fec else payload
+        chunks = [wire_payload[i : i + self.mtu_bytes] for i in range(0, len(wire_payload), self.mtu_bytes)]
+
+        # Initialize state from stationary distribution
+        in_bad = rng.random() < self.steady_state_bad
+        total_tx_packets = 0
+        total_wire_bytes = 0
+        fec_corrected_bits = 0
+        failed_packets = 0
+        bad_state_tx = 0
+
+        for chunk in chunks:
+            delivered = False
+            for _attempt in range(max_retries + 1):
+                # Advance two-state Markov chain
+                if in_bad:
+                    if rng.random() < self.p_b2g:
+                        in_bad = False
+                else:
+                    if rng.random() < self.p_g2b:
+                        in_bad = True
+
+                total_tx_packets += 1
+                total_wire_bytes += len(chunk) + self.header_overhead_bytes
+                if in_bad:
+                    bad_state_tx += 1
+
+                p_loss = self.loss_bad if in_bad else self.loss_good
+                ber = self.ber_bad if in_bad else self.ber_good
+
+                if p_loss > 0.0 and rng.random() < p_loss:
+                    continue
+
+                buf = bytearray(chunk)
+                flips = 0
+                if ber > 0.0:
+                    for i in range(len(buf)):
+                        for bit in range(8):
+                            if rng.random() < ber:
+                                buf[i] ^= 1 << bit
+                                flips += 1
+
+                if use_fec:
+                    decoded_chunk, corr = fec_decode(bytes(buf))
+                    fec_corrected_bits += corr
+                    orig_plain, _ = fec_decode(chunk)
+                    if decoded_chunk == orig_plain:
+                        delivered = True
+                        break
+                else:
+                    if flips == 0:
+                        delivered = True
+                        break
+
+            if not delivered:
+                failed_packets += 1
+
+        total_air_time_ms = (total_wire_bytes * 8.0 / self.baud_rate_bps) * 1000.0
+        return {
+            "success": failed_packets == 0,
+            "use_fec": use_fec,
+            "initial_packets": len(chunks),
+            "total_tx_packets": total_tx_packets,
+            "failed_packets": failed_packets,
+            "bad_state_tx": bad_state_tx,
+            "total_wire_bytes": total_wire_bytes,
+            "total_air_time_ms": round(total_air_time_ms, 2),
+            "fec_corrected_bits": fec_corrected_bits,
+        }

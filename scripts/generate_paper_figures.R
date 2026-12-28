@@ -23,6 +23,8 @@ dir.create(figs_dir, recursive = TRUE, showWarnings = FALSE)
 
 eval_data <- fromJSON(file.path(results_dir, "paper_eval_n40.json"), simplifyVector = TRUE)
 mlx_data  <- fromJSON(file.path(results_dir, "mlx_full_benchmark.json"), simplifyVector = TRUE)
+real_data <- fromJSON(file.path(results_dir, "real_corpus_eval.json"), simplifyVector = TRUE)
+lora_data <- fromJSON(file.path(results_dir, "lora_eval.json"), simplifyVector = TRUE)
 
 # Shared academic journal theme
 theme_paper <- function(base_size = 9.5) {
@@ -248,3 +250,107 @@ p4 <- ggplot(df_cross, aes(x = Baud, y = E2E, color = Codec, linetype = Codec, s
   theme_paper()
 
 save_pdf(p4, "fig_crossover_latency", w = 5.4, h = 3.15)
+
+# ---------------------------------------------------------------------------
+# Figure 5: LoRA Adaptation on Held-Out Messy/ASR Split (TX-21..TX-40)
+# ---------------------------------------------------------------------------
+df_lora <- data.frame(
+  Model = factor(
+    c("regex-baseline\n(0.04 ms)", "qwen3:1.7b\n(zero-shot)", "Llama-3.2-3B\n(base)", "Llama-3.2-3B\n(+LoRA, 0.11%)"),
+    levels = c("regex-baseline\n(0.04 ms)", "qwen3:1.7b\n(zero-shot)", "Llama-3.2-3B\n(base)", "Llama-3.2-3B\n(+LoRA, 0.11%)")
+  ),
+  Mean = c(
+    reg$messy$avg_field_acc,
+    slm$messy$avg_field_acc,
+    lora_data$base$avg_field_acc,
+    lora_data$lora$avg_field_acc
+  ),
+  CI_Low = c(
+    reg$messy$field_acc_ci95[1],
+    slm$messy$field_acc_ci95[1],
+    lora_data$base$field_acc_ci95[1],
+    lora_data$lora$field_acc_ci95[1]
+  ),
+  CI_High = c(
+    reg$messy$field_acc_ci95[2],
+    slm$messy$field_acc_ci95[2],
+    lora_data$base$field_acc_ci95[2],
+    lora_data$lora$field_acc_ci95[2]
+  ),
+  Fill = c("Rule", "Zero-shot", "Zero-shot", "LoRA")
+)
+
+p5 <- ggplot(df_lora, aes(x = Model, y = Mean, fill = Fill)) +
+  geom_col(width = 0.62, color = "#1f2937", linewidth = 0.25) +
+  geom_errorbar(aes(ymin = CI_Low, ymax = CI_High), width = 0.18, linewidth = 0.45, color = "#111827") +
+  geom_text(aes(y = CI_High + 0.035, label = sprintf("%.2f", Mean)), size = 3.0, fontface = "bold", color = "#111827") +
+  scale_fill_manual(values = c("Rule" = "#94a3b8", "Zero-shot" = "#56b4e9", "LoRA" = "#009e73")) +
+  scale_y_continuous(limits = c(0, 1.08), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
+  labs(
+    title = "Held-Out Messy/ASR Field Accuracy (TX-21..TX-40, N=20)",
+    subtitle = "LoRA (rank 8, 80 iters, 2m5s offline on Apple M5) jumps +15.0 pts over base",
+    x = NULL, y = "Mean Exact Field Accuracy"
+  ) +
+  theme_paper() +
+  theme(legend.position = "none", panel.grid.major.x = element_blank())
+
+save_pdf(p5, "fig_lora_heldout", w = 5.4, h = 3.0)
+
+# ---------------------------------------------------------------------------
+# Figure 6: Real Corpus (ATCO2 + CrisisBench) Compression & GE+FEC Air-Time
+# ---------------------------------------------------------------------------
+r500 <- real_data$full_500
+df_real <- data.frame(
+  Codec = factor(
+    c("lzma\n(N=500)", "raw-utf8\n(N=500)", "zlib-9\n(N=500)", "regex\n(N=500)", "qwen3:1.7b\n(N=40)", "mlx-arith\nlossless (N=40)"),
+    levels = c("lzma\n(N=500)", "raw-utf8\n(N=500)", "zlib-9\n(N=500)", "regex\n(N=500)", "qwen3:1.7b\n(N=40)", "mlx-arith\nlossless (N=40)")
+  ),
+  Ratio = c(
+    r500[["lzma"]]$overall$avg_ratio,
+    1.00,
+    r500[["zlib-9"]]$overall$avg_ratio,
+    r500[["regex-baseline"]]$overall$avg_ratio,
+    real_data$subset_40_slm_qwen3_1_7b$overall$avg_ratio,
+    real_data$subset_40_mlx_arith$overall$avg_ratio
+  ),
+  CI_Low = c(
+    r500[["lzma"]]$overall$ratio_ci95[1],
+    1.00,
+    r500[["zlib-9"]]$overall$ratio_ci95[1],
+    r500[["regex-baseline"]]$overall$ratio_ci95[1],
+    real_data$subset_40_slm_qwen3_1_7b$overall$ratio_ci95[1],
+    real_data$subset_40_mlx_arith$overall$ratio_ci95[1]
+  ),
+  CI_High = c(
+    r500[["lzma"]]$overall$ratio_ci95[2],
+    1.00,
+    r500[["zlib-9"]]$overall$ratio_ci95[2],
+    r500[["regex-baseline"]]$overall$ratio_ci95[2],
+    real_data$subset_40_slm_qwen3_1_7b$overall$ratio_ci95[2],
+    real_data$subset_40_mlx_arith$overall$ratio_ci95[2]
+  ),
+  Group = c("Classical", "Classical", "Classical", "Rule-Based", "Semantic SLM", "Lossless LLM Arith.")
+)
+
+p6 <- ggplot(df_real, aes(x = Codec, y = Ratio, fill = Group)) +
+  geom_hline(yintercept = 1.0, linetype = "dashed", color = "#374151", linewidth = 0.45) +
+  geom_col(width = 0.64, color = "#1f2937", linewidth = 0.25) +
+  geom_errorbar(aes(ymin = CI_Low, ymax = CI_High), width = 0.16, linewidth = 0.4, color = "#111827") +
+  geom_text(aes(y = CI_High + 0.18, label = sprintf("%.2fx", Ratio)), size = 2.8, fontface = "bold", color = "#111827") +
+  scale_fill_manual(values = c(
+    "Classical"           = "#94a3b8",
+    "Rule-Based"          = "#56b4e9",
+    "Semantic SLM"        = "#d55e00",
+    "Lossless LLM Arith." = "#009e73"
+  )) +
+  scale_y_continuous(limits = c(0, 5.4), breaks = 0:5, labels = function(x) paste0(x, "x"), expand = c(0, 0)) +
+  labs(
+    title = "Real Open-Source Corpus: ATCO2 VHF Radio + CrisisBench",
+    subtitle = "95% bootstrap CIs; mlx-arith achieves 100% exact round-trip (40/40) at 1.94 BPC",
+    x = NULL, y = "Compression Ratio (raw / wire)"
+  ) +
+  theme_paper() +
+  theme(panel.grid.major.x = element_blank()) +
+  guides(fill = guide_legend(nrow = 2))
+
+save_pdf(p6, "fig_real_corpus", w = 5.4, h = 3.25)
