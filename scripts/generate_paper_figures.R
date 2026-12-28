@@ -336,7 +336,11 @@ p6 <- ggplot(df_real, aes(x = Codec, y = Ratio, fill = Group)) +
   geom_hline(yintercept = 1.0, linetype = "dashed", color = "#374151", linewidth = 0.45) +
   geom_col(width = 0.64, color = "#1f2937", linewidth = 0.25) +
   geom_errorbar(aes(ymin = CI_Low, ymax = CI_High), width = 0.16, linewidth = 0.4, color = "#111827") +
-  geom_text(aes(y = CI_High + 0.18, label = sprintf("%.2fx", Ratio)), size = 2.8, fontface = "bold", color = "#111827") +
+  geom_label(
+    aes(y = CI_High + 0.22, label = sprintf("%.2fx", Ratio)),
+    size = 2.8, fontface = "bold", fill = "white", linewidth = 0,
+    label.padding = unit(0.08, "lines"), color = "#111827"
+  ) +
   scale_fill_manual(values = c(
     "Classical"           = "#94a3b8",
     "Rule-Based"          = "#56b4e9",
