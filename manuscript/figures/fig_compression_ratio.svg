@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="275" viewBox="0 0 560 275">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="280" y="22" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="13" font-weight="700" fill="#111">Compression Ratio Across Paradigms (Higher is Better)</text>
+<line x1="188.0" y1="38" x2="188.0" y2="238" stroke="#e5e7eb" stroke-width="1"/>
+<text x="188.0" y="252" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">0x</text>
+<line x1="250.5" y1="38" x2="250.5" y2="238" stroke="#111" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="250.5" y="252" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">1x</text>
+<line x1="313.0" y1="38" x2="313.0" y2="238" stroke="#e5e7eb" stroke-width="1"/>
+<text x="313.0" y="252" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">2x</text>
+<line x1="375.5" y1="38" x2="375.5" y2="238" stroke="#e5e7eb" stroke-width="1"/>
+<text x="375.5" y="252" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">3x</text>
+<line x1="438.0" y1="38" x2="438.0" y2="238" stroke="#e5e7eb" stroke-width="1"/>
+<text x="438.0" y="252" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">4x</text>
+<line x1="500.5" y1="38" x2="500.5" y2="238" stroke="#e5e7eb" stroke-width="1"/>
+<text x="500.5" y="252" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">5x</text>
+<text x="180" y="54.0" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10.2" fill="#222">lzma (N=40)</text>
+<rect x="188" y="42.0" width="49.4" height="17.0" fill="#b91c1c" rx="2"/>
+<text x="243.4" y="54.0" font-family="Helvetica Neue, sans-serif" font-size="10" font-weight="600" fill="#111" stroke="#ffffff" stroke-width="3" paint-order="stroke">0.79x</text>
+<text x="180" y="79.0" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10.2" fill="#222">raw-utf8 (N=40)</text>
+<rect x="188" y="67.0" width="62.5" height="17.0" fill="#9ca3af" rx="2"/>
+<text x="256.5" y="79.0" font-family="Helvetica Neue, sans-serif" font-size="10" font-weight="600" fill="#111" stroke="#ffffff" stroke-width="3" paint-order="stroke">1.00x</text>
+<text x="180" y="104.0" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10.2" fill="#222">zlib-9 (N=40)</text>
+<rect x="188" y="92.0" width="73.7" height="17.0" fill="#6b7280" rx="2"/>
+<text x="267.8" y="104.0" font-family="Helvetica Neue, sans-serif" font-size="10" font-weight="600" fill="#111" stroke="#ffffff" stroke-width="3" paint-order="stroke">1.18x</text>
+<text x="180" y="129.0" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10.2" fill="#222">regex-baseline (N=40)</text>
+<rect x="188" y="117.0" width="128.1" height="17.0" fill="#60a5fa" rx="2"/>
+<text x="322.1" y="129.0" font-family="Helvetica Neue, sans-serif" font-size="10" font-weight="600" fill="#111" stroke="#ffffff" stroke-width="3" paint-order="stroke">2.05x</text>
+<text x="180" y="154.0" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10.2" fill="#222">qwen3:1.7b (N=40)</text>
+<rect x="188" y="142.0" width="136.2" height="17.0" fill="#d95f02" rx="2"/>
+<text x="330.2" y="154.0" font-family="Helvetica Neue, sans-serif" font-size="10" font-weight="600" fill="#111" stroke="#ffffff" stroke-width="3" paint-order="stroke">2.18x</text>
+<text x="180" y="179.0" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10.2" fill="#222">qwen3:1.7b clean (N=20)</text>
+<rect x="188" y="167.0" width="161.9" height="17.0" fill="#ea580c" rx="2"/>
+<text x="355.9" y="179.0" font-family="Helvetica Neue, sans-serif" font-size="10" font-weight="600" fill="#111" stroke="#ffffff" stroke-width="3" paint-order="stroke">2.59x</text>
+<text x="180" y="204.0" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10.2" fill="#222">mlx Llama-3.2-3B sem. (N=20)</text>
+<rect x="188" y="192.0" width="218.7" height="17.0" fill="#2563eb" rx="2"/>
+<text x="412.8" y="204.0" font-family="Helvetica Neue, sans-serif" font-size="10" font-weight="600" fill="#111" stroke="#ffffff" stroke-width="3" paint-order="stroke">3.50x</text>
+<text x="180" y="229.0" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10.2" fill="#222">mlx-arith lossless (N=8)</text>
+<rect x="188" y="217.0" width="294.4" height="17.0" fill="#15803d" rx="2"/>
+<text x="488.4" y="229.0" font-family="Helvetica Neue, sans-serif" font-size="10" font-weight="600" fill="#111" stroke="#ffffff" stroke-width="3" paint-order="stroke">4.71x</text>
+<text x="350.5" y="269" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="10.5" fill="#444">Compression Ratio (raw bytes / wire bytes)</text>
+</svg>

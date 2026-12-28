@@ -203,12 +203,15 @@ _COT_TYPE_MAP = {
 _COT_TYPE_REV = {v: k for k, v in _COT_TYPE_MAP.items()}
 
 
-def _grid_to_approx_latlon(grid: str) -> tuple[float, float]:
-    """Deterministic fallback projection from MGRS-like string to valid WGS84 lat/lon."""
-    h = zlib.crc32(grid.encode("utf-8"))
-    lat = 30.0 + ((h & 0xFFFF) / 65535.0) * 15.0
-    lon = 35.0 + (((h >> 16) & 0xFFFF) / 65535.0) * 20.0
-    return round(lat, 6), round(lon, 6)
+from .mgrs import mgrs_to_latlon
+
+
+def _grid_to_latlon(grid: str) -> tuple[float, float]:
+    """Convert MGRS to WGS84 (lat, lon) via real UTM equations; fallback (0.0, 0.0) if unknown."""
+    try:
+        return mgrs_to_latlon(grid)
+    except ValueError:
+        return 0.0, 0.0
 
 
 def to_cot_xml(frame: TacticalFrame, epoch: datetime | None = None) -> str:
@@ -218,7 +221,7 @@ def to_cot_xml(frame: TacticalFrame, epoch: datetime | None = None) -> str:
     stale_time = event_time + timedelta(minutes=15)
     fmt = "%Y-%m-%dT%H:%M:%SZ"
 
-    lat, lon = _grid_to_approx_latlon(frame.grid)
+    lat, lon = _grid_to_latlon(frame.grid)
     event = ET.Element(
         "event",
         {

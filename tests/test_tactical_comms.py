@@ -8,11 +8,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tactical_slm_comms.schema import TacticalFrame, MsgType, Priority, encode_frame, decode_frame, to_cot_xml, from_cot_xml
 from tactical_slm_comms.channel import DDILChannel
-from tactical_slm_comms.compressor import RawCodec, ZlibCodec, LzmaCodec, _parse_json_object, _regex_fallback_frame
+from tactical_slm_comms.compressor import RawCodec, ZlibCodec, LzmaCodec, RegexCodec, _parse_json_object, _regex_fallback_frame
 from tactical_slm_comms.dataset import TACTICAL_DATASET
 from tactical_slm_comms.evaluator import evaluate_fidelity, summarize_evals
 from tactical_slm_comms.fec import fec_encode, fec_decode
 from tactical_slm_comms.arithmetic_codec import arithmetic_encode_tokens, arithmetic_decode_tokens
+from tactical_slm_comms.mgrs import mgrs_to_latlon
 
 
 class TestSchemaAndWireCodec(unittest.TestCase):
@@ -63,6 +64,24 @@ class TestSchemaAndWireCodec(unittest.TestCase):
         self.assertIn('callsign="HAWK-7"', xml_str)
         parsed = from_cot_xml(xml_str)
         self.assertEqual(parsed, frame)
+
+    def test_mgrs_to_latlon_accuracy(self) -> None:
+        # 38SMB44812903 is in central Iraq (~32.80N, 44.41E)
+        lat, lon = mgrs_to_latlon("38SMB44812903")
+        self.assertAlmostEqual(lat, 32.80, delta=0.05)
+        self.assertAlmostEqual(lon, 44.41, delta=0.05)
+        # 18SUJ23370651 is the Washington Monument (~38.8895N, -77.0353W)
+        lat2, lon2 = mgrs_to_latlon("18SUJ23370651")
+        self.assertAlmostEqual(lat2, 38.8895, delta=0.01)
+        self.assertAlmostEqual(lon2, -77.0353, delta=0.01)
+        with self.assertRaises(ValueError):
+            mgrs_to_latlon("INVALID")
+
+    def test_regex_codec_and_dataset_size(self) -> None:
+        self.assertEqual(len(TACTICAL_DATASET), 40)
+        res = RegexCodec().run(TACTICAL_DATASET[0].raw_text)
+        self.assertIsNotNone(res.frame)
+        self.assertEqual(res.frame.unit_id, "ALPHA-2")
 
 
 class TestDDILChannel(unittest.TestCase):

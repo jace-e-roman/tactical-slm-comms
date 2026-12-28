@@ -13,25 +13,20 @@ In Denied, Degraded, Intermittent, and Limited-bandwidth (DDIL) tactical environ
 ## Quick Start
 
 ```bash
-# Run unit tests (8/8 passing)
+# Run unit tests (12/12 passing)
 python3 -m unittest discover -s tests -v
 
-# Run 20-sample compression benchmark against local Ollama SLMs
-python3 scripts/run_benchmark.py --models qwen3:1.7b --baud 1200
+# Run full N=40 evaluation (clean vs messy/ASR, bootstrap CIs, crossover, arithmetic fragility)
+python3 scripts/run_full_paper_eval.py
 
-# Run DDIL contested-link stress test (packet loss + BER + Hamming(7,4) FEC + ARQ)
-python3 scripts/stress_test_ddil.py
+# Regenerate vector PDF figures for manuscript
+python3 scripts/generate_paper_figures.py
 ```
 
-## Benchmark Results (20 Tactical Samples @ 1200 bps)
+## Key Results (N=40 Tactical Benchmark @ 1200 bps, Apple M5 / 16 GB)
 
-| Codec | Avg Bytes | Ratio | Clean Air-Time | Contested Air-Time (20% Loss + FEC) | Field Accuracy |
-|---|---:|---:|---:|---:|---:|
-| `raw-utf8` | 212.3 | 1.00x | 1519.3 ms | 3551.3 ms | n/a |
-| `zlib-9` | 178.1 | 1.19x | 1268.3 ms | 2990.0 ms | n/a |
-| `lzma` | 249.8 | 0.85x | 1776.0 ms | 4261.3 ms | n/a |
-| **`slm:qwen3:1.7b`** | **89.0** | **2.59x** | **644.0 ms** | **1484.0 ms** | **0.990** |
-
-![Clean 1200 bps Air-Time](results/airtime_clean_1200bps.svg)
-![Contested 1200 bps Air-Time](results/airtime_contested_fec.svg)
+- **Regex vs. SLM (`qwen3:1.7b`):** On clean templated reports ($N=20$), `regex-baseline` gets `0.750` field accuracy vs. `qwen3:1.7b`'s `0.990`. On messy/ASR-noisy voice transcripts ($N=20$), `regex-baseline` collapses to **`0.300`**, while `qwen3:1.7b` retains **`0.680`** (**2.27× higher**, 0% fallback).
+- **Contested 1200 bps (20% loss + BER=0.002 + Hamming FEC + ARQ):** `qwen3:1.7b` cuts RF air-time in half (**`1584.0 ms`** vs. **`3220.0 ms`** raw) and beats raw UTF-8 and `zlib-9` end-to-end (**`2664.0 ms`** total incl. `1080.0 ms` encode).
+- **Lossless `mlx_lm` Arithmetic Coding (`Llama-3.2-3B-Instruct-4bit`, $N=8$):** **`4.71×`** compression (**`1.711` BPC**, **`47.6 B`** avg, **`100%`** exact round-trip). A single midpoint bit flip drops character match to **`33.9%–42.8%`**, confirming CRC/FEC framing is mandatory.
+- **Manuscript:** 5-page camera-ready PDF with 4 vector figures, real WGS84 MGRS projection, verified BibTeX references, and Limitations at [manuscript/main.pdf](manuscript/main.pdf).
 

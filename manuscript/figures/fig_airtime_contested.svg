@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="275" viewBox="0 0 560 275">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="280" y="22" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="13" font-weight="700" fill="#111">RF Air-Time at 1200 bps: Clean vs. Contested (N=40, Lower is Better)</text>
+<line x1="68" y1="223.0" x2="528" y2="223.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="226.5" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">0</text>
+<line x1="68" y1="181.9" x2="528" y2="181.9" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="185.4" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">1000</text>
+<line x1="68" y1="140.8" x2="528" y2="140.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="144.3" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">2000</text>
+<line x1="68" y1="99.7" x2="528" y2="99.7" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="103.2" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">3000</text>
+<line x1="68" y1="58.6" x2="528" y2="58.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="62.1" text-anchor="end" font-family="Helvetica Neue, sans-serif" font-size="10" fill="#555">4000</text>
+<line x1="68" y1="38" x2="68" y2="223" stroke="#222" stroke-width="1.2"/>
+<line x1="68" y1="223" x2="528" y2="223" stroke="#222" stroke-width="1.2"/>
+<rect x="89.5" y="159.3" width="34" height="63.7" fill="#93c5fd" rx="2"/>
+<text x="106.5" y="155.3" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="9.5" fill="#111">1549</text>
+<rect x="127.5" y="54.0" width="34" height="169.0" fill="#1d4ed8" rx="2"/>
+<text x="144.5" y="50.0" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="9.5" fill="#111">4111</text>
+<text x="125.5" y="239" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="11" fill="#222">lzma</text>
+<rect x="204.5" y="171.9" width="34" height="51.1" fill="#93c5fd" rx="2"/>
+<text x="221.5" y="167.9" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="9.5" fill="#111">1242</text>
+<rect x="242.5" y="90.6" width="34" height="132.4" fill="#1d4ed8" rx="2"/>
+<text x="259.5" y="86.6" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="9.5" fill="#111">3220</text>
+<text x="240.5" y="239" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="11" fill="#222">raw-utf8</text>
+<rect x="319.5" y="180.0" width="34" height="43.0" fill="#93c5fd" rx="2"/>
+<text x="336.5" y="176.0" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="9.5" fill="#111">1046</text>
+<rect x="357.5" y="111.2" width="34" height="111.8" fill="#1d4ed8" rx="2"/>
+<text x="374.5" y="107.2" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="9.5" fill="#111">2719</text>
+<text x="355.5" y="239" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="11" fill="#222">zlib-9</text>
+<rect x="434.5" y="198.0" width="34" height="25.0" fill="#93c5fd" rx="2"/>
+<text x="451.5" y="194.0" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="9.5" fill="#111">607</text>
+<rect x="472.5" y="157.9" width="34" height="65.1" fill="#1d4ed8" rx="2"/>
+<text x="489.5" y="153.9" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="9.5" fill="#111">1584</text>
+<text x="470.5" y="239" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="11" fill="#222">qwen3:1.7b</text>
+<text x="16" y="135" transform="rotate(-90 16 135)" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="10.5" fill="#444">Air-Time (ms)</text>
+<rect x="135" y="252" width="12" height="10" fill="#93c5fd" rx="1"/>
+<text x="152" y="261" font-family="Helvetica Neue, sans-serif" font-size="10.5" fill="#222">Clean link (0% loss)</text>
+<rect x="275" y="252" width="12" height="10" fill="#1d4ed8" rx="1"/>
+<text x="292" y="261" font-family="Helvetica Neue, sans-serif" font-size="10.5" fill="#222">20% loss + BER 0.002 + Hamming FEC</text>
+</svg>

@@ -175,6 +175,40 @@ def _regex_fallback_frame(text: str) -> TacticalFrame:
     )
 
 
+class RegexCodec:
+    """Rule-based regex extractor baseline (no LLM) packed into TacticalFrame binary."""
+
+    name = "regex-baseline"
+
+    def run(self, text: str) -> CompressionResult:
+        raw = text.encode("utf-8")
+        t0 = time.perf_counter()
+        frame = _regex_fallback_frame(text)
+        packet = encode_frame(frame)
+        t1 = time.perf_counter()
+        dec_frame = decode_frame(packet)
+        brief = (
+            f"[{dec_frame.priority.name} {dec_frame.msg_type.name}] "
+            f"Unit {dec_frame.unit_id} at {dec_frame.grid} "
+            f"(threat={dec_frame.threat_level}, count={dec_frame.entity_count}): "
+            f"{dec_frame.summary_code}"
+        )
+        t2 = time.perf_counter()
+        ratio = len(raw) / len(packet) if packet else 0.0
+        return CompressionResult(
+            codec_name=self.name,
+            raw_bytes=len(raw),
+            compressed_bytes=len(packet),
+            compression_ratio=round(ratio, 3),
+            payload=packet,
+            reconstructed_text=brief,
+            encode_latency_ms=round((t1 - t0) * 1000.0, 3),
+            decode_latency_ms=round((t2 - t1) * 1000.0, 3),
+            frame=dec_frame,
+            used_fallback=False,
+        )
+
+
 class OllamaSemanticCodec:
     """Uses a local Ollama SLM to encode tactical prose into a binary TacticalFrame and reconstruct on RX."""
 

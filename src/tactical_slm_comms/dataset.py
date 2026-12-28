@@ -16,6 +16,7 @@ class TacticalSample:
     expected_threat_level: int
     expected_entity_count: int
     key_terms: tuple[str, ...]
+    regime: str = "clean"
 
 
 TACTICAL_DATASET: tuple[TacticalSample, ...] = (
@@ -318,5 +319,306 @@ TACTICAL_DATASET: tuple[TacticalSample, ...] = (
         expected_threat_level=3,
         expected_entity_count=3,
         key_terms=("IRON-7", "38SMB83214490", "3", "bridgehead"),
+    ),
+    # --- 20 Messy / Unstructured / ASR-Noisy Tactical Messages (TX-21..TX-40) ---
+    TacticalSample(
+        sample_id="TX-21",
+        raw_text=(
+            "hey actual this is alpha two over uh we got eyes on three bmp infantry carriers "
+            "rolling south past the depot near 38SMB44102850 need air support asap break"
+        ),
+        expected_msg_type="SALUTE",
+        expected_priority="IMMEDIATE",
+        expected_unit_id="ALPHA-2",
+        expected_grid="38SMB44102850",
+        expected_threat_level=2,
+        expected_entity_count=3,
+        key_terms=("38SMB44102850", "bmp", "south"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-22",
+        raw_text=(
+            "bravo one calling nine line guy took shrapnel bad bleeding out need dustoff now "
+            "were at 38SMB51003210 pop smoke green enemy suppressed for the moment"
+        ),
+        expected_msg_type="MEDEVAC",
+        expected_priority="FLASH",
+        expected_unit_id="BRAVO-1",
+        expected_grid="38SMB51003210",
+        expected_threat_level=3,
+        expected_entity_count=1,
+        key_terms=("38SMB51003210", "dustoff", "shrapnel"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-23",
+        raw_text=(
+            "viper four here radio noise floor spiked hard cant hold sat lock gps drifted 200m "
+            "suspect two spoofers on west ridge 38SMB60224711 switch to backup freqs"
+        ),
+        expected_msg_type="EW_ALERT",
+        expected_priority="PRIORITY",
+        expected_unit_id="VIPER-4",
+        expected_grid="38SMB60224711",
+        expected_threat_level=2,
+        expected_entity_count=2,
+        key_terms=("38SMB60224711", "spoofers", "backup"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-24",
+        raw_text=(
+            "charlie three status check running dry on five five six and batteries maybe two days left "
+            "send five crates ammo plus water next convoy 38SMB39111099 no rush routine"
+        ),
+        expected_msg_type="LOGISTICS",
+        expected_priority="ROUTINE",
+        expected_unit_id="CHARLIE-3",
+        expected_grid="38SMB39111099",
+        expected_threat_level=0,
+        expected_entity_count=5,
+        key_terms=("38SMB39111099", "ammo", "water"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-25",
+        raw_text=(
+            "hawk seven feed shows a pair of mobile launchers hiding under netting east tree line "
+            "38SMB77105480 looks like sam threat hold helos back waiting on your call"
+        ),
+        expected_msg_type="ISR_CONTACT",
+        expected_priority="IMMEDIATE",
+        expected_unit_id="HAWK-7",
+        expected_grid="38SMB77105480",
+        expected_threat_level=3,
+        expected_entity_count=2,
+        key_terms=("38SMB77105480", "launchers", "sam"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-26",
+        raw_text=(
+            "delta five quiet night all twelve guys accounted for wire intact zero movement "
+            "since dusk rain coming in low visibility at 38SMB22308790 over"
+        ),
+        expected_msg_type="SITREP",
+        expected_priority="ROUTINE",
+        expected_unit_id="DELTA-5",
+        expected_grid="38SMB22308790",
+        expected_threat_level=0,
+        expected_entity_count=12,
+        key_terms=("38SMB22308790", "quiet", "twelve"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-27",
+        raw_text=(
+            "all stations stop movement on route copper bridge is out at 38SMB48802050 "
+            "echo six hold north bank do not cross repeat do not cross"
+        ),
+        expected_msg_type="COMMAND",
+        expected_priority="FLASH",
+        expected_unit_id="ECHO-6",
+        expected_grid="38SMB48802050",
+        expected_threat_level=2,
+        expected_entity_count=1,
+        key_terms=("38SMB48802050", "bridge", "stop"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-28",
+        raw_text=(
+            "triton two sea track four small fast boats closing on tanker heading two zero zero "
+            "grid 38SMB91106600 no shots yet shadowing them"
+        ),
+        expected_msg_type="ISR_CONTACT",
+        expected_priority="PRIORITY",
+        expected_unit_id="TRITON-2",
+        expected_grid="38SMB91106600",
+        expected_threat_level=2,
+        expected_entity_count=4,
+        key_terms=("38SMB91106600", "boats", "tanker"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-29",
+        raw_text=(
+            "ghost three spotted roughly eight fighters digging in with a tube behind barn "
+            "north of the road 38SMB33057700 need indirect fire asap"
+        ),
+        expected_msg_type="SALUTE",
+        expected_priority="IMMEDIATE",
+        expected_unit_id="GHOST-3",
+        expected_grid="38SMB33057700",
+        expected_threat_level=3,
+        expected_entity_count=8,
+        key_terms=("38SMB33057700", "fighters", "indirect"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-30",
+        raw_text=(
+            "spectre one warning heavy uplink jamming on l band knocking out three drones "
+            "38SMB55209890 drop to inertial mode immediately"
+        ),
+        expected_msg_type="EW_ALERT",
+        expected_priority="FLASH",
+        expected_unit_id="SPECTRE-1",
+        expected_grid="38SMB55209890",
+        expected_threat_level=3,
+        expected_entity_count=3,
+        key_terms=("38SMB55209890", "jamming", "inertial"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-31",
+        raw_text=(
+            "titan four ied hit lead humvee got two walking wounded and one stretcher case "
+            "road blocked send bird to 38SMB66802200"
+        ),
+        expected_msg_type="MEDEVAC",
+        expected_priority="IMMEDIATE",
+        expected_unit_id="TITAN-4",
+        expected_grid="38SMB66802200",
+        expected_threat_level=2,
+        expected_entity_count=3,
+        key_terms=("38SMB66802200", "ied", "stretcher"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-32",
+        raw_text=(
+            "nomad eight fuel truck stuck in mudslide near 38SMB11905480 down to half tanks "
+            "need tow rig plus diesel when you can nothing hot here"
+        ),
+        expected_msg_type="LOGISTICS",
+        expected_priority="ROUTINE",
+        expected_unit_id="NOMAD-8",
+        expected_grid="38SMB11905480",
+        expected_threat_level=0,
+        expected_entity_count=1,
+        key_terms=("38SMB11905480", "fuel", "diesel"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-33",
+        raw_text=(
+            "orca two underwater scan picked up two tethered mines across the narrows "
+            "38SMB88500040 marking channel keep ships clear need divers"
+        ),
+        expected_msg_type="ISR_CONTACT",
+        expected_priority="IMMEDIATE",
+        expected_unit_id="ORCA-2",
+        expected_grid="38SMB88500040",
+        expected_threat_level=3,
+        expected_entity_count=2,
+        key_terms=("38SMB88500040", "mines", "divers"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-34",
+        raw_text=(
+            "aegis five all green six interceptors hot on launcher skies clear "
+            "running silent on backup genny 38SMB41308850 nothing to report"
+        ),
+        expected_msg_type="SITREP",
+        expected_priority="ROUTINE",
+        expected_unit_id="AEGIS-5",
+        expected_grid="38SMB41308850",
+        expected_threat_level=0,
+        expected_entity_count=6,
+        key_terms=("38SMB41308850", "interceptors", "silent"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-35",
+        raw_text=(
+            "falcon nine abort abort friendlies inside compound four personnel on ground "
+            "38SMB70404400 wave off weapons stay high eyes only"
+        ),
+        expected_msg_type="COMMAND",
+        expected_priority="FLASH",
+        expected_unit_id="FALCON-9",
+        expected_grid="38SMB70404400",
+        expected_threat_level=3,
+        expected_entity_count=4,
+        key_terms=("38SMB70404400", "abort", "friendlies"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-36",
+        raw_text=(
+            "saber one peeking into depot saw a single heavy artillery piece under tarp "
+            "38SMB29506080 crew loading rounds high value"
+        ),
+        expected_msg_type="SALUTE",
+        expected_priority="PRIORITY",
+        expected_unit_id="SABER-1",
+        expected_grid="38SMB29506080",
+        expected_threat_level=2,
+        expected_entity_count=1,
+        key_terms=("38SMB29506080", "artillery", "tarp"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-37",
+        raw_text=(
+            "raven six lost link to two quads over south ridge heavy two point four interference "
+            "38SMB52007300 rest coming home on auto"
+        ),
+        expected_msg_type="EW_ALERT",
+        expected_priority="IMMEDIATE",
+        expected_unit_id="RAVEN-6",
+        expected_grid="38SMB52007300",
+        expected_threat_level=2,
+        expected_entity_count=2,
+        key_terms=("38SMB52007300", "interference", "auto"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-38",
+        raw_text=(
+            "atlas three clinic low on o neg blood request eight bags and oxygen bottles "
+            "next supply drop 38SMB64101960 routine priority"
+        ),
+        expected_msg_type="LOGISTICS",
+        expected_priority="ROUTINE",
+        expected_unit_id="ATLAS-3",
+        expected_grid="38SMB64101960",
+        expected_threat_level=0,
+        expected_entity_count=8,
+        key_terms=("38SMB64101960", "blood", "oxygen"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-39",
+        raw_text=(
+            "kestrel two fog rolled in down to five hundred meters all nine troopers ok "
+            "relay running off battery bank 38SMB14608990"
+        ),
+        expected_msg_type="SITREP",
+        expected_priority="PRIORITY",
+        expected_unit_id="KESTREL-2",
+        expected_grid="38SMB14608990",
+        expected_threat_level=1,
+        expected_entity_count=9,
+        key_terms=("38SMB14608990", "fog", "battery"),
+        regime="messy",
+    ),
+    TacticalSample(
+        sample_id="TX-40",
+        raw_text=(
+            "iron seven push through lane one right now take the crossing before dawn "
+            "two plow tanks leading the breach 38SMB83304470 flash priority"
+        ),
+        expected_msg_type="COMMAND",
+        expected_priority="FLASH",
+        expected_unit_id="IRON-7",
+        expected_grid="38SMB83304470",
+        expected_threat_level=3,
+        expected_entity_count=2,
+        key_terms=("38SMB83304470", "crossing", "plow"),
+        regime="messy",
     ),
 )
