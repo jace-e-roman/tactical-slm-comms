@@ -1,0 +1,137 @@
+\documentclass[final,5p,times,twocolumn]{elsarticle}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{float}
+
+\makeatletter
+\newcommand{\authoremails}{{\upshape\href{mailto:jace.roman@temple.edu}{\texttt{jace.roman@temple.edu}} $\cdot$ \href{mailto:jace@qevora.dev}{\texttt{jace@qevora.dev}}}}
+\patchcmd{\MaketitleBox}{\elsaddress\par}{\elsaddress\par\vskip6pt\authoremails\par}{}{}
+\def\ps@pprintTitle{%
+  \let\@oddhead\@empty
+  \let\@evenhead\@empty
+  \let\@oddfoot\@empty
+  \let\@evenfoot\@oddfoot}
+\makeatother
+
+\journal{qevora.defense}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Semantic and Predictive Compression with Small Language Models for Low-Bandwidth Tactical Communications}
+
+\author[temple]{Jace E. Roman\corref{cor1}}
+\cortext[cor1]{Corresponding author.}
+
+\affiliation[temple]{organization={Temple University},
+            city={Philadelphia},
+            state={PA},
+            country={USA}}
+
+\begin{abstract}
+Denied, Degraded, Intermittent, and Limited-bandwidth (DDIL) tactical links (300--2400~bps HF/VHF radio and constrained SATCOM bursts) penalize verbose natural-language reports, while standard general-purpose compressors (\texttt{zlib}, \texttt{lzma}) achieve poor gains or expand short ($<300$-byte) messages due to header overhead. We present \texttt{tactical-slm-comms}, an open-source framework comparing two edge Small Language Model (SLM) compression paradigms on a 20-message synthetic tactical benchmark (\texttt{SALUTE}, \texttt{MEDEVAC}, \texttt{EW\_ALERT}, \texttt{ISR\_CONTACT}, \texttt{LOGISTICS}, \texttt{SITREP}, and \texttt{COMMAND}) with ATAK Cursor-on-Target (CoT~2.0) interoperability: (i) \emph{Lossy Structured Semantic Coding}, which distills prose into a bit-packed binary \texttt{TacticalFrame} with adaptive \texttt{zlib} summary compression and \texttt{CRC-16-CCITT} integrity checking, and (ii) \emph{Lossless LLM Arithmetic Coding}, which drives a 32-bit integer arithmetic coder using next-token probability distributions from a locally cached 4-bit quantized 3B model (\texttt{Llama-3.2-3B-Instruct-4bit} via \texttt{mlx\_lm}). At 1200~bps, \texttt{lzma} expands payloads ($0.85\times$, 1776.0~ms air-time) and \texttt{zlib-9} reaches $1.19\times$ (1268.3~ms). By contrast, semantic coding with \texttt{qwen3:1.7b} achieves $2.59\times$ compression (89.0~B average, 644.0~ms air-time) with $0.990$ structured field accuracy and $0.938$ keyword recall. Under a contested 20\% packet-loss and $0.002$ bit-error-rate link protected by Hamming(7,4) forward error correction and selective ARQ, \texttt{qwen3:1.7b} delivers 100\% of messages in 1484.0~ms---faster than raw UTF-8 on a clean link (1519.3~ms). Finally, lossless \texttt{mlx\_lm} arithmetic coding achieves $4.71\times$ compression ($1.711$~bits/character, 47.6~B average) with $100.0\%$ exact round-trip reconstruction.
+\end{abstract}
+
+\begin{keyword}
+Tactical communications \sep DDIL \sep Small language models \sep Semantic compression \sep Arithmetic coding \sep Cursor-on-Target \sep Forward error correction
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+Tactical edge units operating in Denied, Degraded, Intermittent, and Limited-bandwidth (DDIL) environments rely on narrowband HF/VHF radios and burst SATCOM channels where throughput is constrained to 300--2400~bps and maximum transmission units (MTUs) are small (e.g., 64~bytes). Transmitting raw UTF-8 prose reports consumes excessive radio air-time, increases probability of detection/interception, and multiplies packet fragmentation. Multi-packet fragmentation is especially damaging on lossy RF links: if a message spans $k$ MTU packets and per-packet loss is $p$, the probability of single-shot delivery drops as $(1-p)^k$, triggering cascading Automatic Repeat reQuest (ARQ) retransmissions.
+
+Classical lossless compressors such as \texttt{zlib} and \texttt{lzma} are designed for longer byte streams and often underperform or expand short tactical messages ($<250$~bytes) because framing headers and dictionary initialization outweigh statistical redundancy. Small Language Models (SLMs, 1.7B--4B parameters) running locally on edge hardware offer two complementary alternatives:
+\begin{enumerate}
+  \item \textbf{Structured Semantic Coding}: Extracting canonical tactical fields (\texttt{msg\_type}, \texttt{priority}, \texttt{unit\_id}, \texttt{grid}, \texttt{threat\_level}, \texttt{entity\_count}, and a telegraphic \texttt{summary\_code}) into a bit-packed binary wire format with \texttt{CRC-16-CCITT} error detection and native ATAK Cursor-on-Target (CoT~2.0) XML interoperability.
+  \item \textbf{Lossless LLM Arithmetic Coding}: Using a local causal SLM's next-token probability distribution as a shared predictive prior for a 32-bit integer arithmetic coder, achieving sub-2~bits-per-character (BPC) compression with exact bit-for-bit reconstruction.
+\end{enumerate}
+
+\section{System Architecture}
+\subsection{Binary Wire Format and CoT 2.0 Interoperability}
+Our wire codec packs each \texttt{TacticalFrame} into a compact binary packet: a 1-byte version/type/priority header, a 1-byte threat-level field, two 16-bit big-endian integers for mission timestamp offset and entity count, length-prefixed UTF-8 strings for \texttt{unit\_id} and MGRS \texttt{grid}, an adaptively \texttt{zlib}-compressed \texttt{summary\_code} (flagged via bit~7 of the length byte), and a 2-byte \texttt{CRC-16-CCITT} trailer. On the receiving node, decoded frames serialize directly to standard ATAK Cursor-on-Target (\texttt{version="2.0"}) XML via \texttt{to\_cot\_xml()} and parse back via \texttt{from\_cot\_xml()}, enabling seamless integration with existing C2 displays.
+
+\subsection{DDIL Channel, Hamming(7,4) FEC, and ARQ}
+We model a 1200~bps tactical link with 64-byte MTU and 4-byte per-packet framing overhead. To evaluate contested RF conditions, our simulator implements byte-level Hamming(7,4) forward error correction (expanding each 4-bit nibble to a 7-bit codeword capable of correcting any single-bit error per nibble) paired with per-packet ARQ (up to 5 retries) when packet drops or uncorrectable bursts occur.
+
+\subsection{Lossless 32-bit LLM Arithmetic Coder}
+Both transmitter and receiver initialize an identical 4-bit quantized model (\texttt{mlx-community/Llama-3.2-3B-Instruct-4bit}) with a shared static prefix (\texttt{"Tactical military report:\textbackslash n"}). At each token step, float32 logits are converted to strictly positive integer cumulative frequencies summing to $2^{20}$ (reserving a minimum count of 1 per vocabulary token so every symbol remains encodable). A 32-bit integer arithmetic coder emits the bitstream prefixed by a 2-byte token count, and the receiver steps identically through the KV cache to recover the exact token sequence.
+
+\section{Experimental Results}
+We evaluate all codecs on a 20-message unclassified synthetic tactical benchmark (\texttt{TX-01} through \texttt{TX-20}, mean raw size $212.3$~bytes) covering \texttt{SALUTE}, \texttt{MEDEVAC}, \texttt{EW\_ALERT}, \texttt{ISR\_CONTACT}, \texttt{LOGISTICS}, \texttt{SITREP}, and \texttt{COMMAND} traffic.
+
+\subsection{20-Sample Clean-Link Compression and Fidelity}
+Table~\ref{tab:clean_bench} summarizes performance at 1200~bps. Standard \texttt{lzma} expands short tactical messages ($0.85\times$, 249.8~B), and \texttt{zlib-9} yields only $1.19\times$ (178.1~B). Local semantic extraction with \texttt{qwen3:1.7b} (via Ollama, 0\% fallback) reduces payload size to $89.0$~B ($2.59\times$), cutting clean air-time from $1519.3$~ms to $644.0$~ms while preserving $0.990$ structured field accuracy and $0.938$ keyword recall.
+
+\begin{table}[t]
+\centering
+\caption{20-sample compression benchmark at 1200~bps (MTU 64~B + 4~B header).}
+\label{tab:clean_bench}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Codec & Bytes & Ratio & Air (ms) & Enc (ms) & KW Rec & Field Acc \\
+\midrule
+\texttt{raw-utf8} & 212.3 & $1.00\times$ & 1519.3 & 0.0 & 1.000 & n/a \\
+\texttt{zlib-9} & 178.1 & $1.19\times$ & 1268.3 & 0.0 & 1.000 & n/a \\
+\texttt{lzma} & 249.8 & $0.85\times$ & 1776.0 & 0.6 & 1.000 & n/a \\
+\texttt{qwen3:1.7b} & \textbf{89.0} & \textbf{2.59$\times$} & \textbf{644.0} & 1126.0 & 0.938 & \textbf{0.990} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+In an earlier 8-sample comparison, \texttt{qwen3:4b-instruct-2507-q4\_K\_M} hit the 45~s timeout on 7/8 samples (fallback rate $0.875$, mean encode latency $44032.0$~ms), demonstrating that smaller 1.7B models are substantially better suited to latency-constrained tactical edge nodes when served via Ollama.
+
+\subsection{Contested DDIL Stress Test (Packet Loss + BER + FEC)}
+Table~\ref{tab:ddil} reports total ARQ air-time across 20 samples under 10\% packet loss (no FEC) and under 20\% packet loss with $\mathrm{BER}=0.002$ and Hamming(7,4) FEC. Because \texttt{qwen3:1.7b} fits most reports into fewer MTU packets, it incurs drastically fewer retransmissions and repairs only 54 bit errors (vs.\ 133 for raw UTF-8 and 152 for \texttt{lzma}), achieving 100\% delivery in $1484.0$~ms—faster than raw UTF-8 on a clean link.
+
+\begin{table}[t]
+\centering
+\caption{Contested 1200~bps DDIL stress test (20 samples, 100\% delivery via ARQ).}
+\label{tab:ddil}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Codec & Clean (ms) & 10\% Loss (ms) & 20\% Loss+FEC (ms) \\
+\midrule
+\texttt{raw-utf8} & 1519.3 & 1642.3 & 3551.3 \\
+\texttt{lzma} & 1776.0 & 1910.7 & 4261.3 \\
+\texttt{zlib-9} & 1268.3 & 1361.3 & 2990.0 \\
+\texttt{qwen3:1.7b} & \textbf{644.0} & \textbf{684.0} & \textbf{1484.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Native Apple Silicon \texttt{mlx\_lm} and Lossless Arithmetic Coding}
+Table~\ref{tab:mlx} compares native \texttt{mlx\_lm} execution of \texttt{Llama-3.2-3B-Instruct-4bit}. Semantic extraction across all 20 samples compresses to $69.5$~B ($3.50\times$) with $0.900$ field accuracy ($0.950$ on the 8-sample RX-LLM reconstruction subset). Most notably, lossless 32-bit LLM arithmetic coding on 8 samples achieves $4.71\times$ compression ($47.6$~B average, $1.711$~bits/character) with $100.0\%$ exact round-trip reconstruction in $884.0$~ms encode and $870.5$~ms decode latency.
+
+\begin{table}[t]
+\centering
+\caption{Native \texttt{mlx\_lm} (\texttt{Llama-3.2-3B-Instruct-4bit}) benchmark.}
+\label{tab:mlx}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Mode & Bytes & Ratio & Enc (ms) & Dec (ms) & KW Rec & Field Acc \\
+\midrule
+Semantic (20) & 69.5 & $3.50\times$ & 1310.2 & 0.0 & 0.854 & 0.900 \\
+Semantic+RX (8) & 69.1 & $3.74\times$ & 1288.6 & 1079.3 & 0.896 & 0.950 \\
+Lossless Arith (8) & \textbf{47.6} & \textbf{4.71$\times$} & \textbf{884.0} & 870.5 & \textbf{1.000} & n/a \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Conclusion}
+Small language models running locally on edge hardware overcome the short-message inefficiency of classical compressors on DDIL tactical links. Structured semantic coding (\texttt{qwen3:1.7b}) cuts 1200~bps air-time by more than half while preserving $99\%$ of tactical fields and interoperating with ATAK CoT~2.0, while lossless \texttt{mlx\_lm} arithmetic coding achieves $4.71\times$ compression ($1.711$~BPC) with exact reconstruction. All code, unit tests, LoRA fine-tuning splits, and benchmark scripts are available in the \texttt{tactical-slm-comms} repository.
+
+\end{document}

@@ -6,12 +6,13 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from tactical_slm_comms.schema import TacticalFrame, MsgType, Priority, encode_frame, decode_frame
+from tactical_slm_comms.schema import TacticalFrame, MsgType, Priority, encode_frame, decode_frame, to_cot_xml, from_cot_xml
 from tactical_slm_comms.channel import DDILChannel
 from tactical_slm_comms.compressor import RawCodec, ZlibCodec, LzmaCodec, _parse_json_object, _regex_fallback_frame
 from tactical_slm_comms.dataset import TACTICAL_DATASET
 from tactical_slm_comms.evaluator import evaluate_fidelity, summarize_evals
 from tactical_slm_comms.fec import fec_encode, fec_decode
+from tactical_slm_comms.arithmetic_codec import arithmetic_encode_tokens, arithmetic_decode_tokens
 
 
 class TestSchemaAndWireCodec(unittest.TestCase):
@@ -45,6 +46,23 @@ class TestSchemaAndWireCodec(unittest.TestCase):
         pkt[4] ^= 0x01  # flip 1 bit
         with self.assertRaises(ValueError):
             decode_frame(bytes(pkt))
+
+    def test_cot_xml_round_trip(self) -> None:
+        frame = TacticalFrame(
+            msg_type=MsgType.ISR_CONTACT,
+            priority=Priority.IMMEDIATE,
+            unit_id="HAWK-7",
+            grid="38SMB77215509",
+            threat_level=3,
+            entity_count=2,
+            summary_code="2x SAM radar in treeline",
+            timestamp_offset_s=420,
+        )
+        xml_str = to_cot_xml(frame)
+        self.assertIn('type="a-u-G"', xml_str)
+        self.assertIn('callsign="HAWK-7"', xml_str)
+        parsed = from_cot_xml(xml_str)
+        self.assertEqual(parsed, frame)
 
 
 class TestDDILChannel(unittest.TestCase):
@@ -98,6 +116,27 @@ class TestCodecsAndEvaluator(unittest.TestCase):
         fb = _regex_fallback_frame(TACTICAL_DATASET[0].raw_text)
         self.assertEqual(fb.unit_id, "ALPHA-2")
         self.assertEqual(fb.grid, "38SMB44812903")
+
+    def test_arithmetic_coder_exact_round_trip(self) -> None:
+        import numpy as np
+
+        vocab = 32
+        tokens = [3, 14, 15, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9]
+
+        def make_dummy():
+            state = [0]
+
+            def _prov(tok: int, step_only: bool) -> np.ndarray:
+                if step_only:
+                    state[0] = (state[0] + tok + 1) % 97
+                rng = np.random.default_rng(state[0])
+                return rng.normal(size=vocab).astype(np.float32)
+
+            return _prov
+
+        payload = arithmetic_encode_tokens(tokens, make_dummy(), vocab)
+        decoded = arithmetic_decode_tokens(payload, make_dummy(), vocab)
+        self.assertEqual(decoded, tokens)
 
 
 if __name__ == "__main__":
