@@ -7,8 +7,11 @@
 \usepackage{array}
 \usepackage[hypertexnames=false]{hyperref}
 \usepackage{float}
+\usepackage{etoolbox}
+\graphicspath{{figures/}}
 
 \makeatletter
+\patchcmd{\MaketitleBox}{\hrule}{\vspace{-12pt}\makebox[\linewidth][l]{\includegraphics[height=0.90cm]{qevora_defense_logo.png}}\par\vspace{4pt}\hrule}{}{}
 \newcommand{\authoremails}{{\upshape\href{mailto:jace.roman@temple.edu}{\texttt{jace.roman@temple.edu}} $\cdot$ \href{mailto:jace@qevora.dev}{\texttt{jace@qevora.dev}}}}
 \patchcmd{\MaketitleBox}{\elsaddress\par}{\elsaddress\par\vskip6pt\authoremails\par}{}{}
 \def\ps@pprintTitle{%
