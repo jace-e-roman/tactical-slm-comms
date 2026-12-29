@@ -13,7 +13,11 @@ In Denied, Degraded, Intermittent, and Limited-bandwidth (DDIL) tactical environ
 ## Quick Start
 
 ```bash
-# Run unit tests (12/12 passing)
+# Install (add the mlx extra on Apple silicon to run the models)
+pip install -e .
+pip install -e ".[mlx]"
+
+# Run unit tests (no model or GPU needed)
 python3 -m unittest discover -s tests -v
 
 # Run full N=40 evaluation (clean vs messy/ASR, bootstrap CIs, crossover, arithmetic fragility)

@@ -6,10 +6,7 @@ import struct
 import time
 from dataclasses import dataclass
 
-import mlx.core as mx
 import numpy as np
-from mlx_lm import load
-from mlx_lm.models.cache import make_prompt_cache
 
 from .compressor import CompressionResult
 
@@ -209,11 +206,17 @@ class MLXArithmeticCodec:
         self.model_id = model_id
         self.shared_prefix = shared_prefix
         self.name = f"mlx-arith:{model_id.split('/')[-1]}"
+        # MLX only runs on Apple silicon, so it is imported when a model is needed.
+        from mlx_lm import load
+
         self.model, self.tokenizer = load(model_id)
         self.prefix_tokens = self.tokenizer.encode(shared_prefix, add_special_tokens=True)
         self.vocab_size = self.tokenizer.vocab_size
 
     def _make_stepper(self):
+        import mlx.core as mx
+        from mlx_lm.models.cache import make_prompt_cache
+
         cache = make_prompt_cache(self.model)
         x = mx.array([self.prefix_tokens])
         out = self.model(x, cache=cache)

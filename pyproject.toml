@@ -16,5 +16,12 @@ dependencies = [
   "numpy>=1.26.0",
 ]
 
+[project.optional-dependencies]
+# Needed only to run the MLX models. Apple silicon only.
+mlx = [
+  "mlx>=0.20",
+  "mlx-lm>=0.20",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
