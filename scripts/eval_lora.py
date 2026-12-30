@@ -52,7 +52,7 @@ def main() -> None:
     ch = DDILChannel(baud_rate_bps=1200)
 
     model_id = (
-        str(sorted(Path("/Users/romano/.cache/huggingface/hub/models--mlx-community--Llama-3.2-3B-Instruct-4bit/snapshots").iterdir())[0])
+        str(sorted((Path.home() / ".cache/huggingface/hub/models--mlx-community--Llama-3.2-3B-Instruct-4bit/snapshots").iterdir())[0])
     )
     print(f"Evaluating Base Llama-3.2-3B-Instruct-4bit on {len(held_out)} held-out messy/ASR samples...", flush=True)
     base_codec = MLXSemanticCodec(model_id=model_id, reconstruct_with_llm=False)

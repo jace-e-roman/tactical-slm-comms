@@ -17,7 +17,7 @@
     "lr_schedule": null,
     "mask_prompt": false,
     "max_seq_length": 2048,
-    "model": "/Users/romano/.cache/huggingface/hub/models--mlx-community--Llama-3.2-3B-Instruct-4bit/snapshots/7f0dc925e0d0afb0322d96f9255cfddf2ba5636e",
+    "model": "mlx-community/Llama-3.2-3B-Instruct-4bit",
     "num_layers": 8,
     "optimizer": "adam",
     "optimizer_config": {
