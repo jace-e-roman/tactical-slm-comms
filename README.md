@@ -1,5 +1,7 @@
 # Tactical SLM Comms
 
+[![Tests](https://github.com/jace-e-roman/tactical-slm-comms/actions/workflows/tests.yml/badge.svg)](https://github.com/jace-e-roman/tactical-slm-comms/actions/workflows/tests.yml)
+
 **Small Language Models for Low-Bandwidth Tactical Communications (DDIL Semantic Compression & Edge Reconstruction)**
 
 In Denied, Degraded, Intermittent, and Limited-bandwidth (DDIL) tactical environments (e.g., 300–2400 bps HF/VHF radio or constrained SATCOM bursts), sending raw natural-language SITREPs, SALUTE reports, or MEDEVAC requests wastes precious air-time, and standard lossless compressors (`zlib`, `lzma`) struggle on short (<300-byte) messages.
@@ -34,3 +36,7 @@ python3 scripts/generate_paper_figures.py
 - **Lossless `mlx_lm` Arithmetic Coding (`Llama-3.2-3B-Instruct-4bit`, $N=8$):** **`4.71×`** compression (**`1.711` BPC**, **`47.6 B`** avg, **`100%`** exact round-trip). A single midpoint bit flip drops character match to **`33.9%–42.8%`**, confirming CRC/FEC framing is mandatory.
 - **Manuscript:** 5-page camera-ready PDF with 4 vector figures, real WGS84 MGRS projection, verified BibTeX references, and Limitations at [manuscript/main.pdf](manuscript/main.pdf).
 
+
+## License
+
+The code is under the [MIT License](LICENSE). The ATCO2 and CrisisBench messages in `data/real_corpus.jsonl` and the Llama 3.2 model behind the adapter keep their own terms. The manuscript and logos are not covered.

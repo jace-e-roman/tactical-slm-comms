@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Small Language Models for Low-Bandwidth Tactical Communications (DDIL Semantic Compression & Edge Reconstruction)"
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
 authors = [
   { name = "Jace E. Roman", email = "jace.roman@temple.edu" }
 ]
