@@ -23,16 +23,18 @@
 
 \journal{qevora.defense}
 
+% One affiliation, so no superscript letter in front of it.
+\renewcommand{\theaffn}{}
 \begin{document}
 
 \begin{frontmatter}
 
 \title{Semantic and Predictive Compression with Small Language Models for Low-Bandwidth Tactical Communications}
 
-\author[temple]{Jace E. Roman\corref{cor1}}
+\author{Jace E. Roman\hspace{2.5pt}\href{https://orcid.org/0009-0005-9268-2049}{\raisebox{0.25ex}{\includegraphics[height=1.65ex]{orcid_icon.pdf}}}\corref{cor1}}
 \cortext[cor1]{Corresponding author.}
 
-\affiliation[temple]{organization={Temple University},
+\affiliation{organization={Temple University},
             city={Philadelphia},
             state={PA},
             country={USA}}
